@@ -31,6 +31,12 @@ const routes = [
     component: () => import('../views/HistoryView.vue'),
     meta: { title: 'Historial', icon: 'history' },
   },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('../views/ProfileView.vue'),
+    meta: { title: 'Perfil', icon: 'person' },
+  },
 ]
 
 const router = createRouter({

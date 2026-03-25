@@ -1,94 +1,101 @@
 <template>
-  <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <h2 class="text-2xl font-bold">📋 Mis Rutinas</h2>
+  <div class="max-w-screen-xl mx-auto px-6 pb-8">
+    <!-- Hero -->
+    <section class="mt-8 mb-10 flex items-end justify-between">
+      <div>
+        <p class="font-label text-xs font-bold tracking-[0.2em] text-primary uppercase mb-1">PROGRAMS</p>
+        <h2 class="font-headline text-4xl md:text-5xl font-extrabold tracking-tight uppercase">Mis Rutinas</h2>
+      </div>
       <button
         @click="showCreateModal = true"
-        class="flex items-center gap-1.5 bg-accent hover:bg-accent-light text-white text-sm font-semibold py-2 px-4 rounded-xl transition-all duration-200 hover:scale-105 active:scale-95"
+        class="flex items-center gap-2 primary-gradient text-on-primary-fixed font-headline font-bold py-3 px-6 rounded-sm uppercase tracking-widest text-xs hover:opacity-90 transition-opacity active:scale-95 duration-150"
       >
-        <span>+</span> Nueva
+        <span class="material-symbols-outlined text-lg">add</span> Nueva
       </button>
-    </div>
+    </section>
 
     <!-- No routines -->
-    <div v-if="routinesStore.routines.length === 0" class="text-center py-12">
-      <p class="text-5xl mb-3">📋</p>
-      <p class="text-text-secondary">No tienes rutinas creadas</p>
-      <p class="text-text-muted text-sm mt-1">Crea tu primera rutina para empezar a entrenar</p>
+    <div v-if="routinesStore.routines.length === 0" class="text-center py-20">
+      <span class="material-symbols-outlined text-6xl text-on-surface-variant/30 mb-4 block">list_alt</span>
+      <p class="text-on-surface-variant font-headline text-lg">No tienes rutinas creadas</p>
+      <p class="text-on-surface-variant/60 text-sm mt-1">Crea tu primera rutina para empezar a entrenar</p>
       <button
         @click="showCreateModal = true"
-        class="mt-4 bg-accent hover:bg-accent-light text-white font-semibold py-2 px-6 rounded-xl transition-all duration-200"
+        class="mt-6 primary-gradient text-on-primary-fixed font-headline font-bold py-3 px-8 rounded-sm uppercase tracking-widest text-xs"
       >
         Crear Rutina
       </button>
     </div>
 
     <!-- Routine cards -->
-    <div v-for="routine in routinesStore.routines" :key="routine.id" class="bg-brand-surface rounded-2xl border border-brand-border overflow-hidden">
+    <div v-for="routine in routinesStore.routines" :key="routine.id" class="bg-surface-container-low mb-6 overflow-hidden">
       <!-- Routine Header -->
-      <div class="p-4 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <h3 class="font-semibold text-lg">{{ routine.name }}</h3>
+      <div class="p-5 flex items-center justify-between border-b border-outline-variant/10">
+        <div class="flex items-center gap-4">
+          <h3 class="font-headline font-bold text-xl tracking-tight uppercase">{{ routine.name }}</h3>
           <span
             v-if="routine.id === routinesStore.activeRoutineId"
-            class="text-xs bg-accent-muted text-accent px-2 py-0.5 rounded-full font-medium"
+            class="text-[10px] font-bold tracking-widest uppercase bg-primary/15 text-primary px-3 py-1 rounded-sm"
           >
             Activa
           </span>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-3">
           <button
             v-if="routine.id !== routinesStore.activeRoutineId"
             @click="routinesStore.setActive(routine.id)"
-            class="text-xs text-text-secondary hover:text-accent transition-colors px-2 py-1"
+            class="text-xs text-on-surface-variant hover:text-primary transition-colors font-label font-bold uppercase tracking-wider px-2 py-1"
           >
             Activar
           </button>
           <button
             @click="confirmDelete(routine.id)"
-            class="text-text-muted hover:text-danger transition-colors p-1"
+            class="text-on-surface-variant/40 hover:text-red-500 transition-colors p-1"
           >
-            🗑️
+            <span class="material-symbols-outlined text-lg">delete</span>
           </button>
         </div>
       </div>
 
       <!-- Days Grid -->
-      <div class="px-4 pb-4 space-y-2">
+      <div class="p-5 space-y-2">
         <div
           v-for="day in routine.days"
           :key="day.name"
-          class="bg-brand-elevated rounded-xl p-3 border border-brand-border/50"
+          class="bg-surface-container-high p-4 border-l-2 transition-colors"
+          :class="day.isRest ? 'border-on-surface-variant/20' : 'border-primary'"
         >
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium" :class="day.isRest ? 'text-text-muted' : ''">{{ day.name }}</span>
-            <div class="flex items-center gap-2">
-              <label class="flex items-center gap-1 text-xs text-text-secondary cursor-pointer">
+            <span class="text-sm font-headline font-bold uppercase tracking-tight" :class="day.isRest ? 'text-on-surface-variant/50' : ''">{{ day.name }}</span>
+            <div class="flex items-center gap-3">
+              <label class="flex items-center gap-1.5 text-xs text-on-surface-variant cursor-pointer font-label">
                 <input
                   type="checkbox"
                   :checked="day.isRest"
                   @change="toggleRest(routine.id, day.name, $event.target.checked)"
-                  class="accent-accent w-3 h-3"
+                  class="accent-primary w-3 h-3"
                 />
                 Descanso
               </label>
               <button
                 v-if="!day.isRest"
                 @click="openDayEditor(routine.id, day.name)"
-                class="text-xs text-accent hover:text-accent-light transition-colors"
+                class="text-xs text-primary hover:text-primary-fixed-dim transition-colors font-label font-bold uppercase tracking-wider"
               >
                 Editar
               </button>
             </div>
           </div>
 
-          <div v-if="day.isRest" class="text-text-muted text-xs">😴 Día de descanso</div>
-          <div v-else-if="day.exercises.length === 0" class="text-text-muted text-xs">Sin ejercicios asignados</div>
-          <div v-else class="flex flex-wrap gap-1.5">
+          <div v-if="day.isRest" class="text-on-surface-variant/40 text-xs font-label">
+            <span class="material-symbols-outlined text-sm align-middle mr-1">bedtime</span> Día de descanso
+          </div>
+          <div v-else-if="day.exercises.length === 0" class="text-on-surface-variant/40 text-xs font-label">Sin ejercicios asignados</div>
+          <div v-else class="flex flex-wrap gap-2">
             <span
               v-for="(ex, i) in day.exercises"
               :key="i"
-              class="text-xs bg-brand-dark px-2 py-1 rounded-lg text-text-secondary"
+              class="text-xs bg-surface-container-highest px-3 py-1.5 text-on-surface-variant font-label"
             >
               {{ getExerciseName(ex.exerciseId) }} ({{ ex.sets }}×{{ ex.reps }})
             </span>
@@ -100,26 +107,26 @@
     <!-- Create Routine Modal -->
     <Teleport to="body">
       <transition name="modal">
-        <div v-if="showCreateModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" @click.self="showCreateModal = false">
-          <div class="modal-content bg-brand-surface rounded-2xl border border-brand-border w-full max-w-md p-6 space-y-4">
-            <h3 class="text-lg font-semibold">Nueva Rutina</h3>
+        <div v-if="showCreateModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" @click.self="showCreateModal = false">
+          <div class="modal-content bg-surface-container-low border border-outline-variant/10 w-full max-w-md p-8 space-y-6">
+            <h3 class="font-headline text-xl font-bold tracking-tight uppercase">Nueva Rutina</h3>
             <input
               v-model="newRoutineName"
               placeholder="Nombre de la rutina..."
-              class="w-full bg-brand-elevated border border-brand-border rounded-xl px-4 py-3 text-white placeholder-text-muted focus:outline-none focus:border-accent transition-colors"
+              class="w-full bg-surface-container-high border border-outline-variant/20 px-4 py-3 text-on-surface placeholder-on-surface-variant/40 focus:outline-none focus:border-primary transition-colors font-body"
               @keyup.enter="createRoutine"
             />
             <div class="flex gap-3">
               <button
                 @click="showCreateModal = false"
-                class="flex-1 bg-brand-elevated border border-brand-border text-text-secondary hover:text-white py-2.5 rounded-xl transition-colors"
+                class="flex-1 bg-surface-container-high border border-outline-variant/20 text-on-surface-variant hover:text-on-surface py-3 transition-colors font-headline font-bold uppercase tracking-widest text-xs"
               >
                 Cancelar
               </button>
               <button
                 @click="createRoutine"
                 :disabled="!newRoutineName.trim()"
-                class="flex-1 bg-accent hover:bg-accent-light disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-xl transition-all"
+                class="flex-1 primary-gradient disabled:opacity-40 disabled:cursor-not-allowed text-on-primary-fixed font-headline font-bold py-3 uppercase tracking-widest text-xs transition-all"
               >
                 Crear
               </button>
@@ -132,65 +139,67 @@
     <!-- Day Editor Modal -->
     <Teleport to="body">
       <transition name="modal">
-        <div v-if="showDayEditor" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60" @click.self="closeDayEditor">
-          <div class="modal-content bg-brand-surface rounded-t-2xl sm:rounded-2xl border border-brand-border w-full max-w-md max-h-[85vh] flex flex-col">
-            <div class="p-5 border-b border-brand-border">
-              <h3 class="text-lg font-semibold">{{ editingDay }} — Ejercicios</h3>
+        <div v-if="showDayEditor" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm" @click.self="closeDayEditor">
+          <div class="modal-content bg-surface-container-low border border-outline-variant/10 w-full max-w-md max-h-[85vh] flex flex-col">
+            <div class="p-6 border-b border-outline-variant/10">
+              <h3 class="font-headline text-xl font-bold tracking-tight uppercase">{{ editingDay }} — Ejercicios</h3>
             </div>
 
-            <div class="flex-1 overflow-y-auto p-5 space-y-4">
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
               <!-- Current exercises -->
               <div v-if="dayExercises.length > 0" class="space-y-2">
-                <p class="text-xs text-text-secondary font-medium uppercase tracking-wider">Asignados</p>
+                <p class="text-[10px] text-on-surface-variant font-label font-bold uppercase tracking-widest">Asignados</p>
                 <div
                   v-for="(ex, i) in dayExercises"
                   :key="i"
-                  class="flex items-center gap-3 p-3 bg-brand-elevated rounded-xl border border-brand-border/50"
+                  class="flex items-center gap-3 p-4 bg-surface-container-high border-l-2 border-primary"
                 >
                   <div class="flex-1">
-                    <p class="text-sm font-medium">{{ getExerciseName(ex.exerciseId) }}</p>
-                    <div class="flex gap-2 mt-1">
+                    <p class="text-sm font-headline font-bold tracking-tight">{{ getExerciseName(ex.exerciseId) }}</p>
+                    <div class="flex gap-2 mt-2">
                       <input
                         v-model.number="ex.sets"
                         type="number"
                         min="1"
-                        class="w-14 bg-brand-dark border border-brand-border rounded-lg px-2 py-1 text-xs text-center text-white focus:outline-none focus:border-accent"
+                        class="w-14 bg-surface-container-highest border border-outline-variant/20 px-2 py-1.5 text-xs text-center text-on-surface focus:outline-none focus:border-primary"
                         placeholder="Sets"
                       />
-                      <span class="text-text-muted text-xs self-center">×</span>
+                      <span class="text-on-surface-variant/40 text-xs self-center">×</span>
                       <input
                         v-model.number="ex.reps"
                         type="number"
                         min="1"
-                        class="w-14 bg-brand-dark border border-brand-border rounded-lg px-2 py-1 text-xs text-center text-white focus:outline-none focus:border-accent"
+                        class="w-14 bg-surface-container-highest border border-outline-variant/20 px-2 py-1.5 text-xs text-center text-on-surface focus:outline-none focus:border-primary"
                         placeholder="Reps"
                       />
                     </div>
                   </div>
-                  <button @click="dayExercises.splice(i, 1)" class="text-text-muted hover:text-danger transition-colors">✕</button>
+                  <button @click="dayExercises.splice(i, 1)" class="text-on-surface-variant/40 hover:text-red-500 transition-colors">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                  </button>
                 </div>
               </div>
 
               <!-- Add exercises -->
               <div>
-                <p class="text-xs text-text-secondary font-medium uppercase tracking-wider mb-2">Añadir Ejercicio</p>
+                <p class="text-[10px] text-on-surface-variant font-label font-bold uppercase tracking-widest mb-3">Añadir Ejercicio</p>
                 <div class="space-y-1">
                   <div v-for="group in exercisesStore.muscleGroups" :key="group">
                     <button
                       @click="toggleGroup(group)"
-                      class="w-full text-left text-sm font-medium py-2 px-3 rounded-lg hover:bg-brand-elevated transition-colors flex items-center justify-between"
+                      class="w-full text-left text-sm font-headline font-bold py-2.5 px-4 hover:bg-surface-container-high transition-colors flex items-center justify-between uppercase tracking-tight"
                     >
                       <span>{{ group }}</span>
-                      <span class="text-text-muted text-xs">{{ openGroup === group ? '▲' : '▼' }}</span>
+                      <span class="material-symbols-outlined text-on-surface-variant text-sm">{{ openGroup === group ? 'expand_less' : 'expand_more' }}</span>
                     </button>
-                    <div v-if="openGroup === group" class="ml-2 space-y-1 mb-2">
+                    <div v-if="openGroup === group" class="ml-2 space-y-0.5 mb-2">
                       <button
                         v-for="ex in exercisesStore.getByGroup(group)"
                         :key="ex.id"
                         @click="addExerciseToDay(ex)"
-                        class="w-full text-left text-sm py-1.5 px-3 rounded-lg hover:bg-accent-muted hover:text-accent transition-colors flex items-center gap-2"
+                        class="w-full text-left text-sm py-2 px-4 hover:bg-primary/10 hover:text-primary transition-colors flex items-center gap-3 font-body"
                       >
-                        <span>{{ ex.icon }}</span>
+                        <span class="material-symbols-outlined text-base">fitness_center</span>
                         <span>{{ ex.name }}</span>
                       </button>
                     </div>
@@ -199,11 +208,11 @@
               </div>
             </div>
 
-            <div class="p-5 border-t border-brand-border flex gap-3">
-              <button @click="closeDayEditor" class="flex-1 bg-brand-elevated border border-brand-border text-text-secondary py-2.5 rounded-xl transition-colors hover:text-white">
+            <div class="p-6 border-t border-outline-variant/10 flex gap-3">
+              <button @click="closeDayEditor" class="flex-1 bg-surface-container-high border border-outline-variant/20 text-on-surface-variant py-3 transition-colors hover:text-on-surface font-headline font-bold uppercase tracking-widest text-xs">
                 Cancelar
               </button>
-              <button @click="saveDayExercises" class="flex-1 bg-accent hover:bg-accent-light text-white font-semibold py-2.5 rounded-xl transition-all">
+              <button @click="saveDayExercises" class="flex-1 primary-gradient text-on-primary-fixed font-headline font-bold py-3 uppercase tracking-widest text-xs transition-all">
                 Guardar
               </button>
             </div>

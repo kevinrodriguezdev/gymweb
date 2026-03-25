@@ -1,18 +1,22 @@
 <template>
-  <div class="min-h-screen bg-brand-dark text-white flex flex-col">
-    <!-- Header -->
-    <header class="sticky top-0 z-40 glass px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="text-2xl">🔥</span>
-        <h1 class="text-lg font-bold bg-gradient-to-r from-accent to-accent-light bg-clip-text text-transparent">
-          GymTracker
-        </h1>
+  <div class="min-h-screen bg-surface text-on-surface flex flex-col">
+    <!-- Top AppBar -->
+    <header class="bg-surface sticky top-0 z-50">
+      <div class="flex justify-between items-center w-full px-6 py-4 max-w-screen-xl mx-auto">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-sm bg-surface-container-highest overflow-hidden flex items-center justify-center">
+            <span class="material-symbols-outlined text-primary">person</span>
+          </div>
+          <h1 class="text-2xl font-black tracking-tighter text-[#FF5F1F] font-headline uppercase">KINETIC</h1>
+        </div>
+        <div class="flex items-center gap-6">
+          <span class="material-symbols-outlined text-zinc-500 hover:text-primary transition-colors cursor-pointer">settings</span>
+        </div>
       </div>
-      <p class="text-xs text-text-secondary">{{ greeting }}</p>
     </header>
 
     <!-- Main content -->
-    <main class="flex-1 overflow-y-auto pb-20 px-4 py-4">
+    <main class="flex-1 overflow-y-auto pb-24">
       <router-view v-slot="{ Component }">
         <transition name="page" mode="out-in">
           <component :is="Component" />
@@ -20,42 +24,35 @@
       </router-view>
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 glass border-t border-brand-border">
-      <div class="flex items-center justify-around py-2 px-2 max-w-lg mx-auto">
-        <router-link
-          v-for="item in navItems"
-          :key="item.to"
-          :to="item.to"
-          class="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 group"
-          :class="$route.path === item.to ? 'text-accent' : 'text-text-secondary hover:text-white'"
-        >
-          <span class="text-xl transition-transform duration-200 group-hover:scale-110" :class="$route.path === item.to ? 'text-glow' : ''">
-            {{ item.icon }}
-          </span>
-          <span class="text-[10px] font-medium">{{ item.label }}</span>
-          <div v-if="$route.path === item.to" class="w-1 h-1 rounded-full bg-accent glow-accent-sm mt-0.5" />
-        </router-link>
-      </div>
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-2 bg-surface-container-low/70 backdrop-blur-xl shadow-[0_-4px_40px_rgba(255,95,31,0.04)] rounded-t-sm">
+      <router-link
+        v-for="item in navItems"
+        :key="item.to"
+        :to="item.to"
+        class="flex flex-col items-center justify-center px-3 py-2 transition-all duration-200 active:scale-90"
+        :class="isActiveTab(item) ? 'text-[#FF5F1F] bg-surface-container-highest rounded-sm' : 'text-zinc-500 hover:bg-surface-container-highest hover:text-primary'"
+      >
+        <span class="material-symbols-outlined mb-1">{{ item.icon }}</span>
+        <span class="font-label text-[10px] font-bold uppercase tracking-widest">{{ item.label }}</span>
+      </router-link>
     </nav>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
 
 const navItems = [
-  { to: '/', icon: '🏠', label: 'Inicio' },
-  { to: '/routines', icon: '📋', label: 'Rutinas' },
-  { to: '/workout', icon: '💪', label: 'Entrenar' },
-  { to: '/progress', icon: '📊', label: 'Progreso' },
-  { to: '/history', icon: '📜', label: 'Historial' },
+  { to: '/', icon: 'grid_view', label: 'Dashboard', paths: ['/'] },
+  { to: '/workout', icon: 'fitness_center', label: 'Workouts', paths: ['/workout', '/routines'] },
+  { to: '/progress', icon: 'monitoring', label: 'Progress', paths: ['/progress', '/history'] },
+  { to: '/profile', icon: 'person', label: 'Profile', paths: ['/profile'] },
 ]
 
-const greeting = computed(() => {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Buenos días 🌅'
-  if (hour < 18) return 'Buenas tardes ☀️'
-  return 'Buenas noches 🌙'
-})
+function isActiveTab(item) {
+  return item.paths.includes(route.path)
+}
 </script>

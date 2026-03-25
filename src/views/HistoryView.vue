@@ -1,12 +1,16 @@
 <template>
-  <div class="space-y-6">
-    <h2 class="text-2xl font-bold">📜 Historial</h2>
+  <div class="max-w-screen-xl mx-auto px-6 pb-8">
+    <!-- Hero -->
+    <section class="mt-8 mb-10">
+      <p class="font-label text-xs font-bold tracking-[0.2em] text-primary uppercase mb-1">TRAINING LOG</p>
+      <h2 class="font-headline text-4xl md:text-5xl font-extrabold tracking-tight uppercase">Historial</h2>
+    </section>
 
     <!-- No data -->
-    <div v-if="workoutsStore.sortedWorkouts.length === 0" class="text-center py-12">
-      <p class="text-5xl mb-3">📜</p>
-      <p class="text-text-secondary">No hay entrenamientos registrados</p>
-      <p class="text-text-muted text-sm mt-1">Completa tu primer entrenamiento para verlo aquí</p>
+    <div v-if="workoutsStore.sortedWorkouts.length === 0" class="text-center py-20">
+      <span class="material-symbols-outlined text-6xl text-on-surface-variant/30 mb-4 block">history</span>
+      <p class="text-on-surface-variant font-headline text-lg">No hay entrenamientos registrados</p>
+      <p class="text-on-surface-variant/60 text-sm mt-1">Completa tu primer entrenamiento para verlo aquí</p>
     </div>
 
     <!-- Workout list -->
@@ -14,52 +18,52 @@
       <div
         v-for="workout in workoutsStore.sortedWorkouts"
         :key="workout.id"
-        class="bg-brand-surface rounded-2xl border border-brand-border overflow-hidden"
+        class="bg-surface-container-low overflow-hidden group hover:translate-x-2 transition-all duration-300"
       >
         <!-- Workout Header -->
         <button
           @click="toggle(workout.id)"
-          class="w-full p-4 flex items-center justify-between hover:bg-brand-hover transition-colors"
+          class="w-full p-5 flex items-center justify-between hover:bg-surface-container-high transition-colors"
         >
           <div class="text-left">
-            <p class="font-semibold">{{ formatDate(workout.date) }}</p>
-            <p class="text-xs text-text-secondary mt-0.5">
+            <p class="font-headline font-bold text-lg tracking-tight uppercase">{{ formatDate(workout.date) }}</p>
+            <p class="text-xs text-on-surface-variant font-label mt-1">
               {{ workout.exercises.length }} ejercicios · {{ formatDuration(workout.duration) }}
             </p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-4">
             <div class="text-right">
-              <p class="text-sm font-bold text-accent">{{ getWorkoutVolume(workout).toLocaleString() }} kg</p>
-              <p class="text-xs text-text-secondary">volumen</p>
+              <p class="text-sm font-headline font-bold text-primary">{{ getWorkoutVolume(workout).toLocaleString() }} kg</p>
+              <p class="text-[10px] text-on-surface-variant font-label uppercase tracking-widest">volumen</p>
             </div>
-            <span class="text-text-muted transition-transform duration-200" :class="expandedId === workout.id ? 'rotate-180' : ''">▼</span>
+            <span class="material-symbols-outlined text-on-surface-variant transition-transform duration-200" :class="expandedId === workout.id ? 'rotate-180' : ''">expand_more</span>
           </div>
         </button>
 
         <!-- Expanded Details -->
         <transition name="expand">
-          <div v-if="expandedId === workout.id" class="px-4 pb-4 space-y-3 border-t border-brand-border/50 pt-3">
+          <div v-if="expandedId === workout.id" class="px-5 pb-5 space-y-3 border-t border-outline-variant/10 pt-4">
             <div
               v-for="(exercise, i) in workout.exercises"
               :key="i"
-              class="bg-brand-elevated rounded-xl p-3 border border-brand-border/50"
+              class="bg-surface-container-high p-4 border-l-2 border-primary"
             >
-              <div class="flex items-center justify-between mb-2">
-                <p class="text-sm font-medium">{{ exercise.name }}</p>
-                <span class="text-xs text-text-muted">
-                  {{ exercise.sets.filter(s => s.completed).length }}/{{ exercise.sets.length }} ✓
+              <div class="flex items-center justify-between mb-3">
+                <p class="text-sm font-headline font-bold tracking-tight uppercase">{{ exercise.name }}</p>
+                <span class="text-[10px] text-on-surface-variant font-label font-bold tracking-widest uppercase">
+                  {{ exercise.sets.filter(s => s.completed).length }}/{{ exercise.sets.length }} completados
                 </span>
               </div>
-              <div class="space-y-1">
+              <div class="space-y-1.5">
                 <div
                   v-for="(set, si) in exercise.sets"
                   :key="si"
-                  class="flex items-center gap-3 text-xs"
+                  class="flex items-center gap-4 text-xs font-label"
                 >
-                  <span class="w-8 text-text-muted">S{{ si + 1 }}</span>
-                  <span class="flex-1">{{ set.weight }} kg × {{ set.reps }} reps</span>
-                  <span :class="set.completed ? 'text-success' : 'text-danger'">
-                    {{ set.completed ? '✓' : '✗' }}
+                  <span class="w-8 text-on-surface-variant/50 font-bold">S{{ si + 1 }}</span>
+                  <span class="flex-1 text-on-surface">{{ set.weight }} kg × {{ set.reps }} reps</span>
+                  <span class="material-symbols-outlined text-sm" :class="set.completed ? 'text-primary' : 'text-red-500'">
+                    {{ set.completed ? 'check_circle' : 'cancel' }}
                   </span>
                 </div>
               </div>
