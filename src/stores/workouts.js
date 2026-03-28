@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import api from '../lib/api'
 
 export const useWorkoutsStore = defineStore('workouts', () => {
-  const saved = localStorage.getItem('gymtracker-workouts')
-  const workouts = ref(saved ? JSON.parse(saved) : [])
+  const workouts = ref([])
 
   const sortedWorkouts = computed(() => {
     return [...workouts.value].sort((a, b) => new Date(b.date) - new Date(a.date))
@@ -48,15 +48,45 @@ export const useWorkoutsStore = defineStore('workouts', () => {
     }, 0)
   })
 
-  function addWorkout(workout) {
-    const newWorkout = {
-      ...workout,
-      id: 'workout-' + Date.now(),
-      date: new Date().toISOString(),
+  async function fetchWorkouts() {
+    const res = await api.get('/workout-sessions?per_page=1000')
+    workouts.value = res.data.map(mapWorkout)
+  }
+
+  async function addWorkout(workout) {
+    const res = await api.post('/workouts', {
+      session_date: new Date().toISOString().split('T')[0],
+      duration_seconds: workout.duration,
+      exercises: workout.exercises.map(ex => ({
+        exercise_id: ex.exerciseId,
+        exercise_name: ex.name,
+        sets: ex.sets.map(s => ({
+          weight: s.weight,
+          reps: s.reps,
+          completed: s.completed,
+        })),
+      })),
+    })
+    const mapped = mapWorkout(res.data)
+    workouts.value.push(mapped)
+    return mapped
+  }
+
+  function mapWorkout(w) {
+    return {
+      id: w.id,
+      date: w.session_date,
+      duration: w.duration_seconds,
+      exercises: (w.exercises || []).map(ex => ({
+        exerciseId: ex.exercise_id,
+        name: ex.exercise_name,
+        sets: (ex.sets || []).map(s => ({
+          weight: s.weight,
+          reps: s.reps,
+          completed: s.completed,
+        })),
+      })),
     }
-    workouts.value.push(newWorkout)
-    save()
-    return newWorkout
   }
 
   function getExerciseHistory(exerciseId) {
@@ -122,16 +152,13 @@ export const useWorkoutsStore = defineStore('workouts', () => {
     return Object.values(prs).sort((a, b) => b.weight - a.weight)
   }
 
-  function save() {
-    localStorage.setItem('gymtracker-workouts', JSON.stringify(workouts.value))
-  }
-
   return {
     workouts,
     sortedWorkouts,
     thisWeekWorkouts,
     currentStreak,
     totalVolume,
+    fetchWorkouts,
     addWorkout,
     getExerciseHistory,
     getFailureStats,

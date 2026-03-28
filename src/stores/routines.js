@@ -1,12 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import api from '../lib/api'
 
 export const useRoutinesStore = defineStore('routines', () => {
-  const saved = localStorage.getItem('gymtracker-routines')
-  const routines = ref(saved ? JSON.parse(saved) : [])
-
-  const savedActiveId = localStorage.getItem('gymtracker-active-routine')
-  const activeRoutineId = ref(savedActiveId || null)
+  const routines = ref([])
+  const activeRoutineId = ref(null)
 
   const activeRoutine = computed(() => {
     return routines.value.find(r => r.id === activeRoutineId.value) || null
@@ -22,49 +20,63 @@ export const useRoutinesStore = defineStore('routines', () => {
     return dayPlan ? dayPlan.exercises : []
   }
 
-  function createRoutine(name) {
-    const routine = {
-      id: 'routine-' + Date.now(),
-      name,
-      createdAt: new Date().toISOString(),
-      days: days.map(d => ({ name: d, exercises: [], isRest: false })),
-    }
-    routines.value.push(routine)
+  async function fetchRoutines() {
+    const res = await api.get('/routines')
+    routines.value = res.data.map(mapRoutine)
+    const active = res.data.find(r => r.is_active)
+    activeRoutineId.value = active ? active.id : null
+  }
+
+  async function createRoutine(name) {
+    const res = await api.post('/routines', { name })
+    const mapped = mapRoutine(res.data)
+    routines.value.push(mapped)
     if (!activeRoutineId.value) {
-      activeRoutineId.value = routine.id
+      await setActive(mapped.id)
     }
-    save()
-    return routine
+    return mapped
   }
 
-  function updateRoutineDay(routineId, dayName, exercises, isRest = false) {
-    const routine = routines.value.find(r => r.id === routineId)
-    if (!routine) return
-    const day = routine.days.find(d => d.name === dayName)
-    if (day) {
-      day.exercises = exercises
-      day.isRest = isRest
-    }
-    save()
+  async function updateRoutineDay(routineId, dayName, exercises, isRest = false) {
+    await api.put(`/routines/${routineId}/days/${encodeURIComponent(dayName)}`, {
+      is_rest: isRest,
+      exercises: exercises.map((ex, i) => ({
+        exercise_id: ex.exerciseId,
+        sets: ex.sets,
+        reps: ex.reps,
+        sort_order: i,
+      })),
+    })
+    await fetchRoutines()
   }
 
-  function deleteRoutine(routineId) {
+  async function deleteRoutine(routineId) {
+    await api.delete(`/routines/${routineId}`)
     routines.value = routines.value.filter(r => r.id !== routineId)
     if (activeRoutineId.value === routineId) {
       activeRoutineId.value = routines.value.length > 0 ? routines.value[0].id : null
     }
-    save()
   }
 
-  function setActive(routineId) {
+  async function setActive(routineId) {
+    await api.put(`/routines/${routineId}/activate`)
     activeRoutineId.value = routineId
-    localStorage.setItem('gymtracker-active-routine', routineId)
   }
 
-  function save() {
-    localStorage.setItem('gymtracker-routines', JSON.stringify(routines.value))
-    if (activeRoutineId.value) {
-      localStorage.setItem('gymtracker-active-routine', activeRoutineId.value)
+  function mapRoutine(r) {
+    return {
+      id: r.id,
+      name: r.name,
+      createdAt: r.created_at,
+      days: (r.days || []).map(d => ({
+        name: d.day_name,
+        isRest: d.is_rest,
+        exercises: (d.exercises || []).map(ex => ({
+          exerciseId: ex.exercise_id,
+          sets: ex.sets,
+          reps: ex.reps,
+        })),
+      })),
     }
   }
 
@@ -74,6 +86,7 @@ export const useRoutinesStore = defineStore('routines', () => {
     activeRoutine,
     days,
     getTodayExercises,
+    fetchRoutines,
     createRoutine,
     updateRoutineDay,
     deleteRoutine,

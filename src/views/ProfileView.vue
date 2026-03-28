@@ -13,7 +13,9 @@
         <button class="primary-gradient text-on-primary-fixed font-headline font-bold py-4 px-8 rounded-sm uppercase tracking-widest text-sm hover:opacity-90 transition-opacity active:scale-95 duration-150">
           EDIT PROFILE
         </button>
-        <button class="bg-transparent border border-outline-variant/20 text-primary font-headline font-bold py-4 px-8 rounded-sm uppercase tracking-widest text-sm hover:bg-surface-container-highest transition-colors">
+        <button class="bg-transparent border border-outline-variant/20 text-primary font-headline font-bold py-4 px-8 rounded-sm uppercase tracking-widest text-sm hover:bg-surface-container-highest transition-colors"
+          @click="logout"
+        >
           LOGOUT
         </button>
       </div>
@@ -81,11 +83,15 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useWorkoutsStore } from '../stores/workouts'
+import { useAuthStore } from '../stores/auth'
 
 const workoutsStore = useWorkoutsStore()
+const authStore = useAuthStore()
+const router = useRouter()
 
-const userName = 'ATHLETE'
+const userName = computed(() => authStore.user?.name?.toUpperCase() || 'ATHLETE')
 
 const totalVolume = computed(() => workoutsStore.totalVolume)
 const formattedVolume = computed(() => {
@@ -107,4 +113,9 @@ const menuItems = [
   { icon: 'privacy_tip', title: 'PRIVACY', description: 'Data usage and account visibility', accent: false },
   { icon: 'workspace_premium', title: 'SUBSCRIPTION', description: 'Premium tier active', accent: true },
 ]
+
+function logout() {
+  authStore.logout()
+  router.push('/login')
+}
 </script>

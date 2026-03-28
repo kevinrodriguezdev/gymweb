@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-surface text-on-surface flex flex-col">
     <!-- Top AppBar -->
-    <header class="bg-surface sticky top-0 z-50">
+    <header v-if="authStore.isAuthenticated" class="bg-surface sticky top-0 z-50">
       <div class="flex justify-between items-center w-full px-6 py-4 max-w-screen-xl mx-auto">
         <div class="flex items-center gap-4">
           <div class="w-10 h-10 rounded-sm bg-surface-container-highest overflow-hidden flex items-center justify-center">
@@ -25,7 +25,7 @@
     </main>
 
     <!-- Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-2 bg-surface-container-low/70 backdrop-blur-xl shadow-[0_-4px_40px_rgba(255,95,31,0.04)] rounded-t-sm">
+    <nav v-if="authStore.isAuthenticated" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-2 bg-surface-container-low/70 backdrop-blur-xl shadow-[0_-4px_40px_rgba(255,95,31,0.04)] rounded-t-sm">
       <router-link
         v-for="item in navItems"
         :key="item.to"
@@ -42,8 +42,10 @@
 
 <script setup>
 import { useRoute } from 'vue-router'
+import { useAuthStore } from './stores/auth'
 
 const route = useRoute()
+const authStore = useAuthStore()
 
 const navItems = [
   { to: '/', icon: 'grid_view', label: 'Dashboard', paths: ['/'] },
